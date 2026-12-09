@@ -11,6 +11,9 @@ import 'api_exception.dart';
 class ApiClient {
   ApiClient(this._client, {required this.host});
 
+  factory ApiClient.real({required String host}) =>
+      ApiClient(http.Client(), host: host);
+
   final http.Client _client;
   final String host;
 
