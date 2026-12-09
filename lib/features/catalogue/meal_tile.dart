@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/routes.dart';
 import 'meal.dart';
 
 class MealTile extends StatelessWidget {
@@ -27,6 +28,8 @@ class MealTile extends StatelessWidget {
       ),
       title: Text(meal.name),
       subtitle: details.isEmpty ? null : Text(details),
+      onTap: () =>
+          Navigator.pushNamed(context, Routes.mealDetail, arguments: meal),
     );
   }
 }
