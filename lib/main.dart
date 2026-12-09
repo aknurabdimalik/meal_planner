@@ -9,6 +9,10 @@ import 'features/catalogue/fake_meal_repository.dart';
 import 'features/catalogue/http_meal_repository.dart';
 import 'features/catalogue/meal_repository.dart';
 
+import 'core/routes.dart';
+import 'features/catalogue/meal.dart';
+import 'features/catalogue/meal_detail_screen.dart';
+
 void main() {
   final MealRepository meals = Env.useFakes
       ? FakeMealRepository()
@@ -30,7 +34,18 @@ class MealPlannerApp extends StatelessWidget {
     return MaterialApp(
       title: 'Meal Planner',
       theme: ThemeData(colorSchemeSeed: Colors.green),
-      home: const CatalogueScreen(),
+      initialRoute: Routes.catalogue,
+      onGenerateRoute: (settings) => switch (settings) {
+        RouteSettings(name: Routes.mealDetail, arguments: final Meal meal) =>
+          MaterialPageRoute(
+            builder: (_) => MealDetailScreen(meal: meal),
+            settings: settings,
+          ),
+        _ => MaterialPageRoute(
+          builder: (_) => const CatalogueScreen(),
+          settings: settings,
+        ),
+      },
     );
   }
 }
