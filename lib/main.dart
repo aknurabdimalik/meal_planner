@@ -27,6 +27,7 @@ import 'features/plan/plan_form_screen.dart';
 import 'features/plan/plan_notifier.dart';
 import 'features/plan/plan_repository.dart';
 import 'features/settings/settings_notifier.dart';
+import 'features/about/about_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -98,6 +99,10 @@ class MealPlannerApp extends StatelessWidget {
           ),
         RouteSettings(name: Routes.login) => MaterialPageRoute(
           builder: (_) => const LoginScreen(),
+          settings: settings,
+        ),
+        RouteSettings(name: Routes.about) => MaterialPageRoute(
+          builder: (_) => const AboutScreen(),
           settings: settings,
         ),
         _ => MaterialPageRoute(

@@ -54,6 +54,11 @@ class SettingsScreen extends StatelessWidget {
               },
             ),
           ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('О приложении'),
+            onTap: () => Navigator.pushNamed(context, Routes.about),
+          ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),
