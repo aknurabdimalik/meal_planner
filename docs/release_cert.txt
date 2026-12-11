@@ -1,0 +1,31 @@
+V2 Signer: certificate DN: CN=Aknur Abdimalik, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown
+V2 Signer: certificate SHA-256 digest: 97d920bc760a25ad17e70ddda76a739ac277fd4e63c102f43f436ea2f1b7ef87
+V2 Signer: certificate SHA-1 digest: cbae1cb5afde7149ae94c5b73a0a5ca3e6256cde
+V2 Signer: certificate MD5 digest: 1e2f0e73dd30c7567c91036d501525b9
+
+Alias name: upload
+Creation date: 11 дек. 2026 г.
+Entry type: PrivateKeyEntry
+Certificate chain length: 1
+Certificate[1]:
+Owner: CN=Aknur Abdimalik, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown
+Issuer: CN=Aknur Abdimalik, OU=Unknown, O=Unknown, L=Unknown, ST=Unknown, C=Unknown
+Serial number: 3e4de64de6a02c69
+Valid from: Fri Dec 11 23:40:04 GMT+05:00 2026 until: Tue Apr 28 23:40:04 GMT+05:00 2054
+Certificate fingerprints:
+	 SHA1: CB:AE:1C:B5:AF:DE:71:49:AE:94:C5:B7:3A:0A:5C:A3:E6:25:6C:DE
+	 SHA256: 97:D9:20:BC:76:0A:25:AD:17:E7:0D:DD:A7:6A:73:9A:C2:77:FD:4E:63:C1:02:F4:3F:43:6E:A2:F1:B7:EF:87
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: D7 3C B9 F9 C0 16 B1 7A   D5 17 4F C8 90 DA 4B D3  .<.....z..O...K.
+0010: C7 7F FF 11                                        ....
+]
+]
+
