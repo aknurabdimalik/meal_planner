@@ -32,4 +32,14 @@ void main() {
       ),
     );
   });
+  test('typing fast sends only one search', () async {
+    final repo = FakeMealRepository(delay: Duration.zero);
+    final notifier = CatalogueNotifier(repo);
+    notifier.searchAsYouType('p');
+    notifier.searchAsYouType('pa');
+    notifier.searchAsYouType('pasta');
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    expect(repo.searchCalls, 1);
+    expect(notifier.query, 'pasta');
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +10,7 @@ import 'core/routes.dart';
 import 'core/storage/file_json_cache.dart';
 import 'core/storage/flutter_secure_store.dart';
 import 'core/storage/secure_store.dart';
+import 'features/about/about_screen.dart';
 import 'features/auth/auth_notifier.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/fake_auth_repository.dart';
@@ -27,50 +30,78 @@ import 'features/plan/plan_form_screen.dart';
 import 'features/plan/plan_notifier.dart';
 import 'features/plan/plan_repository.dart';
 import 'features/settings/settings_notifier.dart';
-import 'features/about/about_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  final navigatorKey = GlobalKey<NavigatorState>();
   final SecureStore store = FlutterSecureStore();
   final signedIn = await store.readToken() != null;
   final settings = SettingsNotifier(await SharedPreferences.getInstance());
 
-  final AuthRepository auth = Env.useFakes
+  final AuthRepository authRepository = Env.useFakes
       ? FakeAuthRepository()
       : HttpAuthRepository(ApiClient.real(host: Env.authHost));
+  final auth = AuthNotifier(authRepository, store, signedIn: signedIn);
+
+  // Страж входа: как только пользователь вышел (кнопка или 401) — экран входа.
+  auth.addListener(() {
+    if (!auth.signedIn) {
+      unawaited(
+        navigatorKey.currentState?.pushNamedAndRemoveUntil(
+          Routes.login,
+          (_) => false,
+        ),
+      );
+    }
+  });
+  void expire() => unawaited(auth.expire());
+
   final MealRepository meals = Env.useFakes
       ? FakeMealRepository()
       : HttpMealRepository(
-          ApiClient.real(host: Env.mealsHost, store: store),
+          ApiClient.real(
+            host: Env.mealsHost,
+            store: store,
+            onUnauthorized: expire,
+          ),
           FileJsonCache(),
         );
   final PlanRepository plans = Env.useFakes
       ? FakePlanRepository()
-      : HttpPlanRepository(ApiClient.real(host: Env.plansHost, store: store));
+      : HttpPlanRepository(
+          ApiClient.real(
+            host: Env.plansHost,
+            store: store,
+            onUnauthorized: expire,
+          ),
+        );
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: settings),
-        ChangeNotifierProvider(
-          create: (_) => AuthNotifier(auth, store, signedIn: signedIn),
-        ),
+        ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider(
           create: (_) =>
               CatalogueNotifier(meals)..search(settings.defaultQuery),
         ),
         ChangeNotifierProvider(create: (_) => PlanNotifier(plans)..load()),
       ],
-      child: MealPlannerApp(signedIn: signedIn),
+      child: MealPlannerApp(signedIn: signedIn, navigatorKey: navigatorKey),
     ),
   );
 }
 
 class MealPlannerApp extends StatelessWidget {
-  const MealPlannerApp({super.key, required this.signedIn});
+  const MealPlannerApp({
+    super.key,
+    required this.signedIn,
+    required this.navigatorKey,
+  });
 
   final bool signedIn;
+  final GlobalKey<NavigatorState> navigatorKey;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +109,7 @@ class MealPlannerApp extends StatelessWidget {
     // а не при смене фото или поиска по умолчанию.
     final dark = context.select<SettingsNotifier, bool>((s) => s.darkMode);
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Meal Planner',
       theme: ThemeData(colorSchemeSeed: Colors.green),
       darkTheme: ThemeData(

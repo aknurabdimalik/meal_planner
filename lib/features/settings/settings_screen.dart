@@ -143,7 +143,5 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _signOut(BuildContext context) async {
     await context.read<AuthNotifier>().signOut();
-    if (!context.mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, Routes.login, (_) => false);
   }
 }
