@@ -7,6 +7,7 @@ import '../../core/ui/loading_view.dart';
 import 'plan_notifier.dart';
 import 'plan_state.dart';
 import 'plan_tile.dart';
+import '../../core/routes.dart';
 
 class PlanScreen extends StatelessWidget {
   const PlanScreen({super.key, required this.onOpenCatalogue});
@@ -17,7 +18,16 @@ class PlanScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<PlanNotifier>().state;
     return Scaffold(
-      appBar: AppBar(title: const Text('Мой план')),
+      appBar: AppBar(
+        title: const Text('Мой план'),
+        actions: [
+          IconButton(
+            tooltip: 'Список покупок',
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: () => Navigator.pushNamed(context, Routes.shopping),
+          ),
+        ],
+      ),
       body: switch (state) {
         PlanLoading() => const LoadingView(),
         PlanFailed(:final error) => ErrorView(
