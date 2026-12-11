@@ -1,4 +1,4 @@
 abstract final class Routes {
-  static const catalogue = '/';
+  static const home = '/';
   static const mealDetail = '/meal';
 }
