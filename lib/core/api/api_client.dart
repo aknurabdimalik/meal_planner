@@ -33,11 +33,11 @@ class ApiClient {
   Future<Object?> delete(String path) => _send('DELETE', path);
 
   Future<Object?> _send(
-      String method,
-      String path, {
-        Map<String, String>? query,
-        Map<String, Object?>? body,
-      }) async {
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Map<String, Object?>? body,
+  }) async {
     final request = http.Request(method, Uri.https(host, path, query));
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';

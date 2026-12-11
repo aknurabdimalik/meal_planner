@@ -1,6 +1,7 @@
 import 'meal.dart';
+import 'meal_search.dart';
 
 abstract interface class MealRepository {
-  Future<List<Meal>> search(String query);
+  Future<MealSearch> search(String query);
   Future<Meal> getById(String id);
 }

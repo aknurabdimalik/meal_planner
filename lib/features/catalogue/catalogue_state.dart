@@ -10,8 +10,9 @@ class CatalogueLoading extends CatalogueState {
 }
 
 class CatalogueLoaded extends CatalogueState {
-  const CatalogueLoaded(this.meals);
+  const CatalogueLoaded(this.meals, {this.cachedAt});
   final List<Meal> meals;
+  final DateTime? cachedAt;
 }
 
 class CatalogueFailed extends CatalogueState {

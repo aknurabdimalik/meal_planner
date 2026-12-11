@@ -25,9 +25,9 @@ class CatalogueNotifier extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final meals = await _repository.search(_query);
+      final result = await _repository.search(_query);
       if (id != _requestId || _disposed) return;
-      _state = CatalogueLoaded(meals);
+      _state = CatalogueLoaded(result.meals, cachedAt: result.cachedAt);
     } on ApiException catch (error) {
       if (id != _requestId || _disposed) return;
       _state = CatalogueFailed(error);
