@@ -6,16 +6,18 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 
+import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient(this._client, {required this.host});
+  ApiClient(this._client, {required this.host, this._store});
 
-  factory ApiClient.real({required String host}) =>
-      ApiClient(http.Client(), host: host);
+  factory ApiClient.real({required String host, SecureStore? store}) =>
+      ApiClient(http.Client(), host: host, store: store);
 
   final http.Client _client;
   final String host;
+  final SecureStore? _store;
 
   static const _timeout = Duration(seconds: 10);
 
@@ -31,16 +33,19 @@ class ApiClient {
   Future<Object?> delete(String path) => _send('DELETE', path);
 
   Future<Object?> _send(
-    String method,
-    String path, {
-    Map<String, String>? query,
-    Map<String, Object?>? body,
-  }) async {
+      String method,
+      String path, {
+        Map<String, String>? query,
+        Map<String, Object?>? body,
+      }) async {
     final request = http.Request(method, Uri.https(host, path, query));
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
+
+    final token = await _store?.readToken();
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
 
     final watch = Stopwatch()..start();
     try {

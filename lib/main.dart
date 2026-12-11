@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'features/plan/meal_plan.dart';
-import 'features/plan/plan_form_screen.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/routes.dart';
+import 'core/storage/flutter_secure_store.dart';
+import 'core/storage/secure_store.dart';
+import 'features/auth/auth_notifier.dart';
+import 'features/auth/auth_repository.dart';
+import 'features/auth/fake_auth_repository.dart';
+import 'features/auth/http_auth_repository.dart';
+import 'features/auth/login_screen.dart';
 import 'features/catalogue/catalogue_notifier.dart';
 import 'features/catalogue/fake_meal_repository.dart';
 import 'features/catalogue/http_meal_repository.dart';
@@ -15,39 +20,54 @@ import 'features/catalogue/meal_repository.dart';
 import 'features/home/home_shell.dart';
 import 'features/plan/fake_plan_repository.dart';
 import 'features/plan/http_plan_repository.dart';
+import 'features/plan/meal_plan.dart';
+import 'features/plan/plan_form_screen.dart';
 import 'features/plan/plan_notifier.dart';
 import 'features/plan/plan_repository.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final SecureStore store = FlutterSecureStore();
+  final signedIn = await store.readToken() != null;
+
+  final AuthRepository auth = Env.useFakes
+      ? FakeAuthRepository()
+      : HttpAuthRepository(ApiClient.real(host: Env.authHost));
   final MealRepository meals = Env.useFakes
       ? FakeMealRepository()
-      : HttpMealRepository(ApiClient.real(host: Env.mealsHost));
+      : HttpMealRepository(ApiClient.real(host: Env.mealsHost, store: store));
   final PlanRepository plans = Env.useFakes
       ? FakePlanRepository()
-      : HttpPlanRepository(ApiClient.real(host: Env.plansHost));
+      : HttpPlanRepository(ApiClient.real(host: Env.plansHost, store: store));
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
+          create: (_) => AuthNotifier(auth, store, signedIn: signedIn),
+        ),
+        ChangeNotifierProvider(
           create: (_) => CatalogueNotifier(meals)..search('chicken'),
         ),
         ChangeNotifierProvider(create: (_) => PlanNotifier(plans)..load()),
       ],
-      child: const MealPlannerApp(),
+      child: MealPlannerApp(signedIn: signedIn),
     ),
   );
 }
 
 class MealPlannerApp extends StatelessWidget {
-  const MealPlannerApp({super.key});
+  const MealPlannerApp({super.key, required this.signedIn});
+
+  final bool signedIn;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Meal Planner',
       theme: ThemeData(colorSchemeSeed: Colors.green),
-      initialRoute: Routes.home,
+      initialRoute: signedIn ? Routes.home : Routes.login,
       onGenerateRoute: (settings) => switch (settings) {
         RouteSettings(name: Routes.mealDetail, arguments: final Meal meal) =>
           MaterialPageRoute(
@@ -59,6 +79,10 @@ class MealPlannerApp extends StatelessWidget {
             builder: (_) => PlanFormScreen(initial: plan),
             settings: settings,
           ),
+        RouteSettings(name: Routes.login) => MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+          settings: settings,
+        ),
         _ => MaterialPageRoute(
           builder: (_) => const HomeShell(),
           settings: settings,
