@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'features/shopping/shopping_notifier.dart';
+import 'features/shopping/shopping_screen.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/routes.dart';
@@ -87,6 +89,7 @@ Future<void> main() async {
               CatalogueNotifier(meals)..search(settings.defaultQuery),
         ),
         ChangeNotifierProvider(create: (_) => PlanNotifier(plans)..load()),
+        ChangeNotifierProvider(create: (_) => ShoppingNotifier(meals)),
       ],
       child: MealPlannerApp(signedIn: signedIn, navigatorKey: navigatorKey),
     ),
@@ -135,6 +138,10 @@ class MealPlannerApp extends StatelessWidget {
         ),
         RouteSettings(name: Routes.about) => MaterialPageRoute(
           builder: (_) => const AboutScreen(),
+          settings: settings,
+        ),
+        RouteSettings(name: Routes.shopping) => MaterialPageRoute(
+          builder: (_) => const ShoppingScreen(),
           settings: settings,
         ),
         _ => MaterialPageRoute(
