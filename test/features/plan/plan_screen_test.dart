@@ -6,6 +6,8 @@ import 'package:meal_planner/features/plan/plan_notifier.dart';
 import 'package:meal_planner/features/plan/plan_screen.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:async';
+
 void main() {
   testWidgets('server error shows status and Retry reloads', (tester) async {
     final repo = FakePlanRepository(
@@ -20,7 +22,7 @@ void main() {
         child: MaterialApp(home: PlanScreen(onOpenCatalogue: () {})),
       ),
     );
-    notifier.load();
+    unawaited(notifier.load());
     await tester.pumpAndSettle();
     expect(find.text('Ошибка сервера (503).'), findsOneWidget);
 
