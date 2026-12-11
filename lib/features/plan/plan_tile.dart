@@ -7,6 +7,8 @@ import '../../core/ui/short_date.dart';
 import 'meal_plan.dart';
 import 'plan_notifier.dart';
 
+import '../../core/routes.dart';
+
 class PlanTile extends StatelessWidget {
   const PlanTile({super.key, required this.plan});
 
@@ -26,8 +28,10 @@ class PlanTile extends StatelessWidget {
         '${plan.mealType.label} · ${shortDate(plan.date)} · ${plan.servings} порц.',
       ),
       trailing: PopupMenuButton<String>(
-        onSelected: (_) => _confirmDelete(context),
+        onSelected: (value) =>
+            value == 'edit' ? _edit(context) : _confirmDelete(context),
         itemBuilder: (_) => const [
+          PopupMenuItem(value: 'edit', child: Text('Изменить')),
           PopupMenuItem(value: 'delete', child: Text('Удалить')),
         ],
       ),
@@ -37,6 +41,17 @@ class PlanTile extends StatelessWidget {
   Future<void> _toggle(BuildContext context) async {
     final error = await context.read<PlanNotifier>().toggleDone(plan);
     if (error != null && context.mounted) _showError(context, error);
+  }
+
+  Future<void> _edit(BuildContext context) async {
+    final saved = await Navigator.pushNamed<MealPlan>(
+      context,
+      Routes.planForm,
+      arguments: plan,
+    );
+    if (saved == null || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Сохранено')));
   }
 
   Future<void> _confirmDelete(BuildContext context) async {

@@ -43,4 +43,17 @@ void main() {
     expect(error, isA<ServerException>());
     expect(plansOf(notifier), hasLength(1));
   });
+  test('save of a new plan adds the server copy', () async {
+    await notifier.load();
+    final draft = plansOf(notifier).first.copyWith(id: '');
+    final result = await notifier.save(draft);
+    expect(result.saved?.id, isNotEmpty);
+    expect(plansOf(notifier), hasLength(2));
+  });
+
+  test('save of an existing plan replaces it', () async {
+    await notifier.load();
+    await notifier.save(plansOf(notifier).first.copyWith(servings: 5));
+    expect(plansOf(notifier).single.servings, 5);
+  });
 }

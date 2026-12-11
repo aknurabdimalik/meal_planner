@@ -50,6 +50,23 @@ class PlanNotifier extends ChangeNotifier {
     }
   }
 
+  Future<({MealPlan? saved, ApiException? error})> save(MealPlan plan) async {
+    try {
+      final isNew = plan.id.isEmpty;
+      final saved = isNew
+          ? await _repository.create(plan)
+          : await _repository.update(plan);
+      _replaceList(
+        (plans) => isNew
+            ? [...plans, saved]
+            : [for (final item in plans) item.id == saved.id ? saved : item],
+      );
+      return (saved: saved, error: null);
+    } on ApiException catch (error) {
+      return (saved: null, error: error);
+    }
+  }
+
   void _replaceList(List<MealPlan> Function(List<MealPlan>) change) {
     final current = _state;
     if (current is PlanLoaded) {

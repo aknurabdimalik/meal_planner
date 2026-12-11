@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'features/plan/meal_plan.dart';
+import 'features/plan/plan_form_screen.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/routes.dart';
@@ -50,6 +52,11 @@ class MealPlannerApp extends StatelessWidget {
         RouteSettings(name: Routes.mealDetail, arguments: final Meal meal) =>
           MaterialPageRoute(
             builder: (_) => MealDetailScreen(meal: meal),
+            settings: settings,
+          ),
+        RouteSettings(name: Routes.planForm, arguments: final MealPlan plan) =>
+          MaterialPageRoute<MealPlan>(
+            builder: (_) => PlanFormScreen(initial: plan),
             settings: settings,
           ),
         _ => MaterialPageRoute(
