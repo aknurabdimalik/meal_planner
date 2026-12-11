@@ -29,4 +29,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mediterranean Pasta Salad'), findsOneWidget);
   });
+  testWidgets('wide screen shows a grid', (tester) async {
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final notifier = CatalogueNotifier(
+      FakeMealRepository(delay: Duration.zero),
+    );
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: notifier,
+        child: const MaterialApp(home: CatalogueScreen()),
+      ),
+    );
+    notifier.search('');
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsOneWidget);
+  });
 }

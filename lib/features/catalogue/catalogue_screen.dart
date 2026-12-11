@@ -63,9 +63,25 @@ class CatalogueScreen extends StatelessWidget {
         Expanded(
           child: RefreshIndicator(
             onRefresh: () => context.read<CatalogueNotifier>().retry(),
-            child: ListView.builder(
-              itemCount: meals.length,
-              itemBuilder: (context, index) => MealTile(meal: meals[index]),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 600) {
+                  return GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 320,
+                          childAspectRatio: 3,
+                        ),
+                    itemCount: meals.length,
+                    itemBuilder: (context, index) =>
+                        MealTile(meal: meals[index]),
+                  );
+                }
+                return ListView.builder(
+                  itemCount: meals.length,
+                  itemBuilder: (context, index) => MealTile(meal: meals[index]),
+                );
+              },
             ),
           ),
         ),

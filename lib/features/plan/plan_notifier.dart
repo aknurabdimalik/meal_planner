@@ -12,6 +12,10 @@ class PlanNotifier extends ChangeNotifier {
 
   PlanState _state = const PlanLoading();
   PlanState get state => _state;
+  int get pendingCount => switch (_state) {
+    PlanLoaded(:final plans) => plans.where((plan) => !plan.done).length,
+    _ => 0,
+  };
 
   bool _disposed = false;
 
