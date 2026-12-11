@@ -30,4 +30,9 @@ class AuthNotifier extends ChangeNotifier {
     _signedIn = false;
     notifyListeners();
   }
+
+  Future<void> expire() async {
+    if (!_signedIn) return;
+    await signOut();
+  }
 }

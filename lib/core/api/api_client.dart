@@ -10,14 +10,29 @@ import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient(this._client, {required this.host, this._store});
+  ApiClient(
+    this._client, {
+    required this.host,
+    this._store,
+    this._onUnauthorized,
+  });
 
-  factory ApiClient.real({required String host, SecureStore? store}) =>
-      ApiClient(http.Client(), host: host, store: store);
+  factory ApiClient.real({
+    required String host,
+    SecureStore? store,
+    void Function()? onUnauthorized,
+  }) => ApiClient(
+    http.Client(),
+    host: host,
+    store: store,
+    onUnauthorized: onUnauthorized,
+  );
 
   final http.Client _client;
   final String host;
   final SecureStore? _store;
+
+  final void Function()? _onUnauthorized;
 
   static const _timeout = Duration(seconds: 10);
 
@@ -72,7 +87,10 @@ class ApiClient {
 
   void _check(int code) {
     if (code >= 200 && code < 300) return;
-    if (code == 401) throw const UnauthorizedException();
+    if (code == 401) {
+      _onUnauthorized?.call();
+      throw const UnauthorizedException();
+    }
     if (code == 404) throw const NotFoundException();
     if (code >= 500) throw ServerException(code);
     throw RequestException(code);

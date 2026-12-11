@@ -29,6 +29,8 @@ class CatalogueScreen extends StatelessWidget {
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
               ),
+              onChanged: (text) =>
+                  context.read<CatalogueNotifier>().searchAsYouType(text),
               onSubmitted: (text) =>
                   context.read<CatalogueNotifier>().search(text),
             ),

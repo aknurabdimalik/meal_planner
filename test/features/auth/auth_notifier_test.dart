@@ -36,4 +36,10 @@ void main() {
     expect(notifier.signedIn, isFalse);
     expect(await store.readToken(), isNull);
   });
+  test('expire signs out and deletes the token', () async {
+    await notifier.signIn('demo', 'demo1234');
+    await notifier.expire();
+    expect(notifier.signedIn, isFalse);
+    expect(await store.readToken(), isNull);
+  });
 }

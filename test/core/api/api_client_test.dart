@@ -63,4 +63,14 @@ void main() {
     await api.get('/x');
     expect(sent?.headers.containsKey('Authorization'), isFalse);
   });
+  test('401 calls onUnauthorized and throws', () async {
+    var called = false;
+    final api = ApiClient(
+      MockClient((request) async => http.Response('', 401)),
+      host: 'test.com',
+      onUnauthorized: () => called = true,
+    );
+    await expectLater(api.get('/x'), throwsA(isA<UnauthorizedException>()));
+    expect(called, isTrue);
+  });
 }

@@ -11,6 +11,7 @@ class FakeMealRepository implements MealRepository {
   });
 
   ApiException? error;
+  int searchCalls = 0;
   final Duration delay;
 
   static const meals = [
@@ -32,6 +33,7 @@ class FakeMealRepository implements MealRepository {
 
   @override
   Future<MealSearch> search(String query) async {
+    searchCalls++;
     await _wait();
     final text = query.toLowerCase();
     return MealSearch(
