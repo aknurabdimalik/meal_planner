@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'core/storage/file_json_cache.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/routes.dart';
+import 'core/storage/file_json_cache.dart';
 import 'core/storage/flutter_secure_store.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_notifier.dart';
@@ -25,12 +26,14 @@ import 'features/plan/meal_plan.dart';
 import 'features/plan/plan_form_screen.dart';
 import 'features/plan/plan_notifier.dart';
 import 'features/plan/plan_repository.dart';
+import 'features/settings/settings_notifier.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final SecureStore store = FlutterSecureStore();
   final signedIn = await store.readToken() != null;
+  final settings = SettingsNotifier(await SharedPreferences.getInstance());
 
   final AuthRepository auth = Env.useFakes
       ? FakeAuthRepository()
@@ -48,11 +51,13 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider(
           create: (_) => AuthNotifier(auth, store, signedIn: signedIn),
         ),
         ChangeNotifierProvider(
-          create: (_) => CatalogueNotifier(meals)..search('chicken'),
+          create: (_) =>
+              CatalogueNotifier(meals)..search(settings.defaultQuery),
         ),
         ChangeNotifierProvider(create: (_) => PlanNotifier(plans)..load()),
       ],
@@ -68,9 +73,17 @@ class MealPlannerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // select: приложение перерисовывается только когда меняется тема,
+    // а не при смене фото или поиска по умолчанию.
+    final dark = context.select<SettingsNotifier, bool>((s) => s.darkMode);
     return MaterialApp(
       title: 'Meal Planner',
       theme: ThemeData(colorSchemeSeed: Colors.green),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.green,
+        brightness: Brightness.dark,
+      ),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
       initialRoute: signedIn ? Routes.home : Routes.login,
       onGenerateRoute: (settings) => switch (settings) {
         RouteSettings(name: Routes.mealDetail, arguments: final Meal meal) =>

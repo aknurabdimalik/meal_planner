@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../catalogue/catalogue_screen.dart';
 import '../plan/plan_screen.dart';
+import '../settings/settings_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -23,6 +24,7 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           const CatalogueScreen(),
           PlanScreen(onOpenCatalogue: () => _select(0)),
+          const SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -37,6 +39,7 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.calendar_month),
             label: 'Мой план',
           ),
+          NavigationDestination(icon: Icon(Icons.person), label: 'Профиль'),
         ],
       ),
     );
