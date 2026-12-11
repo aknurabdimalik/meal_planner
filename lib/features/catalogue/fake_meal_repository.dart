@@ -2,6 +2,7 @@ import '../../core/api/api_exception.dart';
 import 'ingredient.dart';
 import 'meal.dart';
 import 'meal_repository.dart';
+import 'meal_search.dart';
 
 class FakeMealRepository implements MealRepository {
   FakeMealRepository({
@@ -30,12 +31,12 @@ class FakeMealRepository implements MealRepository {
   ];
 
   @override
-  Future<List<Meal>> search(String query) async {
+  Future<MealSearch> search(String query) async {
     await _wait();
     final text = query.toLowerCase();
-    return meals
-        .where((meal) => meal.name.toLowerCase().contains(text))
-        .toList();
+    return MealSearch(
+      meals.where((meal) => meal.name.toLowerCase().contains(text)).toList(),
+    );
   }
 
   @override

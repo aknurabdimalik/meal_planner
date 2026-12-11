@@ -5,9 +5,11 @@ import '../../core/routes.dart';
 import '../../core/ui/empty_view.dart';
 import '../../core/ui/error_view.dart';
 import '../../core/ui/loading_view.dart';
+import '../../core/ui/stale_banner.dart';
 import '../auth/auth_notifier.dart';
 import 'catalogue_notifier.dart';
 import 'catalogue_state.dart';
+import 'meal.dart';
 import 'meal_tile.dart';
 
 class CatalogueScreen extends StatelessWidget {
@@ -53,17 +55,32 @@ class CatalogueScreen extends StatelessWidget {
                 const EmptyView(
                   message: 'Ничего не найдено. Попробуйте другое название.',
                 ),
-              CatalogueLoaded(:final meals) => RefreshIndicator(
-                onRefresh: () => context.read<CatalogueNotifier>().retry(),
-                child: ListView.builder(
-                  itemCount: meals.length,
-                  itemBuilder: (context, index) => MealTile(meal: meals[index]),
-                ),
+              CatalogueLoaded(:final meals, :final cachedAt) => _list(
+                context,
+                meals,
+                cachedAt,
               ),
             },
           ),
         ],
       ),
+    );
+  }
+
+  Widget _list(BuildContext context, List<Meal> meals, DateTime? cachedAt) {
+    return Column(
+      children: [
+        if (cachedAt != null) StaleBanner(savedAt: cachedAt),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => context.read<CatalogueNotifier>().retry(),
+            child: ListView.builder(
+              itemCount: meals.length,
+              itemBuilder: (context, index) => MealTile(meal: meals[index]),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'core/storage/file_json_cache.dart';
 import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/routes.dart';
@@ -36,7 +37,10 @@ Future<void> main() async {
       : HttpAuthRepository(ApiClient.real(host: Env.authHost));
   final MealRepository meals = Env.useFakes
       ? FakeMealRepository()
-      : HttpMealRepository(ApiClient.real(host: Env.mealsHost, store: store));
+      : HttpMealRepository(
+          ApiClient.real(host: Env.mealsHost, store: store),
+          FileJsonCache(),
+        );
   final PlanRepository plans = Env.useFakes
       ? FakePlanRepository()
       : HttpPlanRepository(ApiClient.real(host: Env.plansHost, store: store));
