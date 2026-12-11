@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/routes.dart';
 import '../../core/ui/empty_view.dart';
 import '../../core/ui/error_view.dart';
 import '../../core/ui/loading_view.dart';
 import '../../core/ui/stale_banner.dart';
-import '../auth/auth_notifier.dart';
 import 'catalogue_notifier.dart';
 import 'catalogue_state.dart';
 import 'meal.dart';
@@ -19,16 +17,7 @@ class CatalogueScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<CatalogueNotifier>().state;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Рецепты'),
-        actions: [
-          IconButton(
-            tooltip: 'Выйти',
-            icon: const Icon(Icons.logout),
-            onPressed: () => _signOut(context),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Рецепты')),
       body: Column(
         children: [
           Padding(
@@ -82,11 +71,5 @@ class CatalogueScreen extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _signOut(BuildContext context) async {
-    await context.read<AuthNotifier>().signOut();
-    if (!context.mounted) return;
-    Navigator.pushNamedAndRemoveUntil(context, Routes.login, (_) => false);
   }
 }
