@@ -6,6 +6,8 @@ import 'package:meal_planner/features/catalogue/catalogue_screen.dart';
 import 'package:meal_planner/features/catalogue/fake_meal_repository.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:async';
+
 void main() {
   testWidgets('error state shows message and Retry reloads', (tester) async {
     final repo = FakeMealRepository(
@@ -20,7 +22,7 @@ void main() {
         child: const MaterialApp(home: CatalogueScreen()),
       ),
     );
-    notifier.search('pasta');
+    unawaited(notifier.search('pasta'));
     await tester.pumpAndSettle();
     expect(find.text('Нет интернета. Проверьте подключение.'), findsOneWidget);
 
@@ -43,7 +45,7 @@ void main() {
         child: const MaterialApp(home: CatalogueScreen()),
       ),
     );
-    notifier.search('');
+    unawaited(notifier.search(''));
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsOneWidget);
   });
