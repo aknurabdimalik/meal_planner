@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../catalogue/catalogue_screen.dart';
 import '../plan/plan_screen.dart';
 import '../settings/settings_screen.dart';
+import '../plan/plan_badge_icon.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -35,10 +36,7 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.restaurant_menu),
             label: 'Рецепты',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month),
-            label: 'Мой план',
-          ),
+          NavigationDestination(icon: PlanBadgeIcon(), label: 'Мой план'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Профиль'),
         ],
       ),

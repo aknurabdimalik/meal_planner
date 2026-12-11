@@ -56,4 +56,10 @@ void main() {
     await notifier.save(plansOf(notifier).first.copyWith(servings: 5));
     expect(plansOf(notifier).single.servings, 5);
   });
+  test('pendingCount counts plans that are not done', () async {
+    await notifier.load();
+    expect(notifier.pendingCount, 1);
+    await notifier.toggleDone(plansOf(notifier).first);
+    expect(notifier.pendingCount, 0);
+  });
 }
